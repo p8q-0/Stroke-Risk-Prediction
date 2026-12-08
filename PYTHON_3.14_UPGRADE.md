@@ -1,5 +1,8 @@
 # 🐍 Python 3.14 Upgrade Complete
 
+> Model artifacts are trained with the Python 3.12 environment in `ds-env`.
+> Keep the Streamlit Cloud Python version at 3.12 to match `requirements.txt`.
+
 ## ✅ Upgrade Status: SUCCESS
 
 تم ترقية المشروع بالكامل ليعمل مع **Python 3.14.3** - أحدث إصدار مستقر من بايثون!
@@ -11,12 +14,12 @@
 ### Core Data Science Libraries
 | المكتبة | الإصدار | التوافق |
 |---------|---------|---------|
-| **Pandas** | 2.3.3 | ✅ Python 3.14 |
-| **NumPy** | 2.4.0 | ✅ Python 3.14 |
-| **scikit-learn** | 1.8.0 | ✅ Python 3.14 |
-| **SciPy** | 1.16.3 | ✅ Python 3.14 |
-| **XGBoost** | 3.2.0 | ✅ Python 3.14 |
-| **imbalanced-learn** | 0.14.1 | ✅ Python 3.14 |
+| **Pandas** | 3.1.1 | ✅ Python 3.12 |
+| **NumPy** | 2.5.5 | ✅ Python 3.12 |
+| **scikit-learn** | 1.9.1 | ✅ Python 3.12 |
+| **SciPy** | 1.18.1 | ✅ Python 3.12 |
+| **XGBoost** | 3.4.1 | ✅ Python 3.12 |
+| **imbalanced-learn** | 0.14.2 | ✅ Python 3.12 |
 
 ### Dashboard & Visualization
 | المكتبة | الإصدار | التوافق |
