@@ -19,7 +19,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sklearn.base import clone as sk_clone
 
-from utils import load_config, resolve_path
+from utils import (
+    load_config,
+    resolve_path,
+    restore_legacy_logistic_regression_attribute,
+)
 
 # ── Structured Logger ──────────────────────────────────────
 import logging
@@ -301,7 +305,7 @@ def _load_model() -> bool:
         return False
 
     try:
-        _model = joblib.load(path)
+        _model = restore_legacy_logistic_regression_attribute(joblib.load(path))
 
         step_names = list(_model.named_steps.keys())
         classifier_name = next(
@@ -406,7 +410,9 @@ def _init_ab_testing() -> None:
     variant_a_path = model_dir / CONFIG.get("paths", {}).get("model_file", "best_stroke_model.joblib")
 
     if variant_a_path.exists():
-        model_a = joblib.load(variant_a_path)
+        model_a = restore_legacy_logistic_regression_attribute(
+            joblib.load(variant_a_path)
+        )
         registry.register(
             name="primary",
             model=model_a,
@@ -423,7 +429,9 @@ def _init_ab_testing() -> None:
         if variant_b_weight > 0:
             registry.register(
                 name="variant_b",
-                model=joblib.load(resolve_path(variant_b_path)),
+                model=restore_legacy_logistic_regression_attribute(
+                    joblib.load(resolve_path(variant_b_path))
+                ),
                 weight=variant_b_weight,
                 description=" challenger model for A/B test",
                 metadata={"path": variant_b_path},

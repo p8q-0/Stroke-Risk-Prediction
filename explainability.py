@@ -29,7 +29,7 @@ except ImportError:
     SHAP_AVAILABLE = False
 
 import joblib
-from utils import resolve_path
+from utils import resolve_path, restore_legacy_logistic_regression_attribute
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,9 @@ class StrokeExplainer:
             raise ImportError("SHAP is required. Install with: pip install shap")
         
         self.model_path = resolve_path(model_path)
-        self.model = joblib.load(self.model_path)
+        self.model = restore_legacy_logistic_regression_attribute(
+            joblib.load(self.model_path)
+        )
         
         # Use a sample of background data for SHAP
         if len(X_background) > max_background_size:

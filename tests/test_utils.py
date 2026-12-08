@@ -5,6 +5,7 @@ Unit tests for the utility functions in utils.py.
 import sys
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 # Add project root to sys.path so utils imports work
 project_root = Path(__file__).resolve().parent.parent
@@ -14,11 +15,28 @@ import pytest
 import pandas as pd
 import numpy as np
 import logging
+import utils
 from utils import resolve_path, validate_input, preprocess_data
 
 def test_resolve_path():
     path = resolve_path("hello.txt")
     assert path.name == "hello.txt"
+
+
+def test_restore_legacy_logistic_regression_attribute(monkeypatch):
+    class LegacyLogisticRegression:
+        def get_params(self, deep=False):
+            return {"multi_class": "auto"}
+
+    classifier = LegacyLogisticRegression()
+    model = SimpleNamespace(named_steps={"classifier": classifier})
+    monkeypatch.setattr(utils, "LogisticRegression", LegacyLogisticRegression)
+
+    restored_model = utils.restore_legacy_logistic_regression_attribute(model)
+
+    assert restored_model is model
+    assert classifier.multi_class == "auto"
+
 
 def test_validate_input():
     config = {

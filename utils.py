@@ -13,6 +13,8 @@ import json
 import streamlit as st
 import pandas as pd
 import joblib
+from sklearn import __version__ as sklearn_version
+from sklearn.linear_model import LogisticRegression
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
@@ -140,6 +142,27 @@ def validate_config(config: Dict[str, Any]) -> None:
 _logger = logging.getLogger(__name__)
 
 
+def restore_legacy_logistic_regression_attribute(model: Any) -> Any:
+    """Restore a parameter removed in scikit-learn 1.8 for older runtimes."""
+    named_steps = getattr(model, "named_steps", None)
+    classifier = named_steps.get("classifier") if named_steps is not None else None
+
+    if not isinstance(classifier, LogisticRegression):
+        return model
+    if hasattr(classifier, "multi_class") or (
+        "multi_class" not in LogisticRegression().get_params(deep=False)
+    ):
+        return model
+
+    setattr(classifier, "multi_class", "auto")
+    _logger.warning(
+        "Restored LogisticRegression.multi_class='auto' for compatibility with "
+        "scikit-learn %s",
+        sklearn_version,
+    )
+    return model
+
+
 @st.cache_data(ttl=3600)  # Cache for 1 hour to prevent stale data
 def load_data(filepath: str) -> Optional[pd.DataFrame]:
     """
@@ -196,7 +219,9 @@ def load_model(model_path: str):
             _logger.error(f"Model file not found: {resolved_path}")
             return None
 
-        model = joblib.load(resolved_path)
+        model = restore_legacy_logistic_regression_attribute(
+            joblib.load(resolved_path)
+        )
         _logger.info(f"Loaded model from {resolved_path}")
         return model
     except Exception as e:
